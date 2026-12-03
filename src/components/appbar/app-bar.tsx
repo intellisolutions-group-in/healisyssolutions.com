@@ -1,7 +1,6 @@
 'use client'
 
-import React, { FC, Fragment, useCallback, useMemo, useState, useEffect } from 'react'
-import { useWindowScroll } from 'react-use'
+import React, { FC, Fragment, useCallback, useState, useEffect } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { CompanyConfig } from '@/configs/company.config'
@@ -12,10 +11,17 @@ import AnimatedHamburgerMenu from './animated-hamburger-menu'
 import Container from '@/components/core/container'
 
 const AppBar: FC = () => {
-  const { y: scrollY } = useWindowScroll()
+  const [shouldFloating, setShouldFloating] = useState(false)
   const [isMobile, setIsMobile] = useState(false)
   const router = useRouter()
   const pathName = usePathname()
+
+  useEffect(() => {
+    const onScroll = () => setShouldFloating(window.scrollY > 120)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 899px)')
@@ -24,8 +30,6 @@ const AppBar: FC = () => {
     mq.addEventListener('change', update)
     return () => mq.removeEventListener('change', update)
   }, [])
-
-  const shouldFloating = useMemo(() => scrollY > 120, [scrollY])
 
   const onClickLogo = useCallback(() => {
     if (typeof window !== 'undefined') {
